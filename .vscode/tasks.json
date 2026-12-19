@@ -1,0 +1,151 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "help",
+			"type": "shell",
+			"command": "make",
+			"args": ["help"],
+			"problemMatcher": []
+		},
+		{
+			"label": "setup",
+			"type": "shell",
+			"command": "make",
+			"args": ["setup"],
+			"problemMatcher": []
+		},
+		{
+			"label": "env",
+			"type": "shell",
+			"command": "make",
+			"args": ["env"],
+			"problemMatcher": []
+		},
+		{
+			"label": "deps",
+			"type": "shell",
+			"command": "make",
+			"args": ["deps"],
+			"problemMatcher": []
+		},
+		{
+			"label": "db-up",
+			"type": "shell",
+			"command": "make",
+			"args": ["db-up"],
+			"problemMatcher": []
+		},
+		{
+			"label": "db-down",
+			"type": "shell",
+			"command": "make",
+			"args": ["db-down"],
+			"problemMatcher": []
+		},
+		{
+			"label": "dev",
+			"type": "shell",
+			"command": "make",
+			"args": ["dev"],
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "dev-backend",
+			"type": "shell",
+			"command": "make",
+			"args": ["dev-backend"],
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "dev-frontend",
+			"type": "shell",
+			"command": "make",
+			"args": ["dev-frontend"],
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "build",
+			"type": "shell",
+			"command": "make",
+			"args": ["build"],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"problemMatcher": ["$rustc"]
+		},
+		{
+			"label": "build-frontend",
+			"type": "shell",
+			"command": "make",
+			"args": ["build-frontend"],
+			"group": "build",
+			"problemMatcher": []
+		},
+		{
+			"label": "build-backend",
+			"type": "shell",
+			"command": "make",
+			"args": ["build-backend"],
+			"group": "build",
+			"problemMatcher": ["$rustc"]
+		},
+		{
+			"label": "check",
+			"type": "shell",
+			"command": "make",
+			"args": ["check"],
+			"group": "build",
+			"problemMatcher": ["$rustc"]
+		},
+		{
+			"label": "lint",
+			"type": "shell",
+			"command": "make",
+			"args": ["lint"],
+			"group": "build",
+			"problemMatcher": ["$rustc"]
+		},
+		{
+			"label": "fmt",
+			"type": "shell",
+			"command": "make",
+			"args": ["fmt"],
+			"problemMatcher": ["$rustc"]
+		},
+		{
+			"label": "test",
+			"type": "shell",
+			"command": "make",
+			"args": ["test"],
+			"group": {
+				"kind": "test",
+				"isDefault": true
+			},
+			"problemMatcher": ["$rustc"]
+		},
+		{
+			"label": "clean",
+			"type": "shell",
+			"command": "make",
+			"args": ["clean"],
+			"problemMatcher": []
+		}
+	]
+}
