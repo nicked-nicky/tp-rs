@@ -1,0 +1,5 @@
+@baseUrl = http://localhost:3000
+
+### Health check - expect 200 { "status": "ok" }
+GET {{baseUrl}}/api/v1/health
+Accept: application/json

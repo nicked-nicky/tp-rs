@@ -1,0 +1,151 @@
+@baseUrl = http://localhost:3000
+@adminEmail = admin@example.com
+@adminPassword = password123
+@userEmail = user@example.com
+@userPassword = password123
+@missingUserId = 00000000-0000-0000-0000-000000000000
+
+### Setup: register admin user (201 on fresh database)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Setup: register regular user (201 on fresh database)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Login admin - expect 200
+# @name adminLogin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Login regular user - expect 200
+# @name userLogin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Get regular user profile to capture user id - expect 200
+# @name userMe
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### List users as admin - expect 200 with array of users
+# @name listUsers
+GET {{baseUrl}}/api/v1/admin/users
+Accept: application/json
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### List users as non-admin - expect 403
+GET {{baseUrl}}/api/v1/admin/users
+Accept: application/json
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### List users without token - expect 401
+GET {{baseUrl}}/api/v1/admin/users
+Accept: application/json
+
+### Block user as admin - expect 204
+PATCH {{baseUrl}}/api/v1/admin/users/{{userMe.response.body.$.id}}
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+{
+  "blocked": true
+}
+
+### Blocked user's access token is rejected by /me - expect 403
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### Blocked user cannot log in - expect 403
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Unblock user as admin - expect 204
+PATCH {{baseUrl}}/api/v1/admin/users/{{userMe.response.body.$.id}}
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+{
+  "blocked": false
+}
+
+### Unblocked user can access /me again - expect 200
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### Unblocked user can log in again - expect 200
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Update user as non-admin - expect 403
+PATCH {{baseUrl}}/api/v1/admin/users/{{userMe.response.body.$.id}}
+Content-Type: application/json
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+{
+  "blocked": true
+}
+
+### Update user without token - expect 401
+PATCH {{baseUrl}}/api/v1/admin/users/{{userMe.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "blocked": true
+}
+
+### Update non-existent user - expect 404
+PATCH {{baseUrl}}/api/v1/admin/users/{{missingUserId}}
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+{
+  "blocked": true
+}
+
+### Update user with invalid payload - expect 400
+PATCH {{baseUrl}}/api/v1/admin/users/{{userMe.response.body.$.id}}
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+{
+  "blocked": "not-a-boolean"
+}
+
+### Update user without body - expect 400
+PATCH {{baseUrl}}/api/v1/admin/users/{{userMe.response.body.$.id}}
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}

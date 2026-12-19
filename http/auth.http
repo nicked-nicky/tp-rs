@@ -1,0 +1,207 @@
+@baseUrl = http://localhost:3000
+@userEmail = user@example.com
+@userPassword = password123
+@adminEmail = admin@example.com
+@adminPassword = password123
+
+### Register user - expect 201
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Register duplicate email - expect 400 "Email already registered"
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Register with invalid email and short password - expect 400
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "short"
+}
+
+### Register admin user - expect 201
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Login user - expect 200 with accessToken + refreshToken
+# @name loginUser
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Login wrong password - expect 401
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "wrong-password"
+}
+
+### Login unknown email - expect 401
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@example.com",
+  "password": "{{userPassword}}"
+}
+
+### Login validation error - expect 400
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": ""
+}
+
+### Get current user profile - expect 200
+# @name meUser
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+Authorization: Bearer {{loginUser.response.body.$.accessToken}}
+
+### Get current user without token - expect 401
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+
+### Get current user with malformed header - expect 401
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+Authorization: Basic invalid
+
+### Refresh tokens - expect 200 with a new rotated pair
+# @name refreshUser
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{loginUser.response.body.$.refreshToken}}"
+}
+
+### Refresh with rotated pair's access token - expect 401 (wrong token type)
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshUser.response.body.$.accessToken}}"
+}
+
+### Refresh reusing revoked old refresh token - expect 401 (also revokes all active sessions)
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{loginUser.response.body.$.refreshToken}}"
+}
+
+### Refresh with token revoked by the reuse above - expect 401
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshUser.response.body.$.refreshToken}}"
+}
+
+### Refresh with malformed token - expect 401
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "not-a-jwt"
+}
+
+### Refresh validation error (missing token) - expect 400
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": ""
+}
+
+### Logout with revoked refresh token - expect 204 (idempotent revoke)
+POST {{baseUrl}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshUser.response.body.$.refreshToken}}"
+}
+
+### Login again to obtain a fresh session - expect 200
+# @name loginAgain
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+### Logout - expect 204
+POST {{baseUrl}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{loginAgain.response.body.$.refreshToken}}"
+}
+
+### Refresh after logout - expect 401
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{loginAgain.response.body.$.refreshToken}}"
+}
+
+### Logout with malformed token - expect 401
+POST {{baseUrl}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "not-a-jwt"
+}
+
+### Logout validation error (missing token) - expect 400
+POST {{baseUrl}}/api/v1/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": ""
+}
+
+### Login admin user - expect 200
+# @name loginAdmin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Get admin profile - expect 200 and isAdmin true
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
