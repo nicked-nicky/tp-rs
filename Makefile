@@ -8,29 +8,30 @@ FRONTEND := frontend
 	build build-frontend build-backend check lint fmt test clean
 
 help:
-	@echo "Usage: make <target>"
-	@echo ""
-	@echo "Setup:"
-	@echo "  setup           Copy .env, start Postgres, install deps, build frontend"
-	@echo "  env             Create .env from .env.example if missing"
-	@echo "  deps            Fetch Rust crates and install npm packages"
-	@echo "  db-up           Start Postgres with Docker Compose"
-	@echo "  db-down         Stop Postgres"
-	@echo ""
-	@echo "Development:"
-	@echo "  dev             Run backend and Vite dev server together"
-	@echo "  dev-backend     Run backend only (cargo run)"
-	@echo "  dev-frontend    Run Vite dev server only (npm run dev)"
-	@echo ""
-	@echo "Build & checks:"
-	@echo "  build           Build frontend into public/ and release backend"
-	@echo "  build-frontend  Build frontend into public/"
-	@echo "  build-backend   Build backend (cargo build --release)"
-	@echo "  check           Run cargo check and frontend TypeScript build"
-	@echo "  lint            Run Clippy and frontend ESLint"
-	@echo "  fmt             Check Rust formatting"
-	@echo "  test            Run cargo tests"
-	@echo "  clean           Remove Cargo and generated frontend artifacts"
+	@printf '%s\n' \
+		"Usage: make <target>" \
+		"" \
+		"Setup:" \
+		"  setup           Copy .env, start Postgres, install deps, build frontend" \
+		"  env             Create .env from .env.example if missing" \
+		"  deps            Fetch Rust crates and install npm packages" \
+		"  db-up           Start Postgres with Docker Compose" \
+		"  db-down         Stop Postgres" \
+		"" \
+		"Development:" \
+		"  dev             Run backend and Vite dev server together" \
+		"  dev-backend     Run backend only (cargo run)" \
+		"  dev-frontend    Run Vite dev server only (npm run dev)" \
+		"" \
+		"Build & checks:" \
+		"  build           Build frontend into public/ and release backend" \
+		"  build-frontend  Build frontend into public/" \
+		"  build-backend   Build backend (cargo build --release)" \
+		"  check           Run cargo check and frontend TypeScript build" \
+		"  lint            Run Clippy and frontend ESLint" \
+		"  fmt             Check Rust formatting" \
+		"  test            Run cargo tests" \
+		"  clean           Remove Cargo and generated frontend artifacts"
 
 setup: env deps db-up build-frontend
 
