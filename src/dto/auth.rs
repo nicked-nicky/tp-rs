@@ -3,6 +3,7 @@ use validator::Validate;
 
 /// Body for `POST /register`; email format and password length are validated.
 #[derive(Debug, Validate, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RegisterUserRequest {
     #[validate(email(message = "Invalid email format"))]
     pub email: String,
@@ -12,6 +13,7 @@ pub struct RegisterUserRequest {
 
 /// Body for `POST /login`.
 #[derive(Debug, Validate, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LoginRequest {
     #[validate(email(message = "Invalid email format"))]
     pub email: String,
@@ -21,6 +23,7 @@ pub struct LoginRequest {
 
 /// Body for refresh/logout endpoints.
 #[derive(Debug, Validate, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct RefreshTokenRequest {
     #[validate(length(min = 1, message = "Refresh token is required"))]
     pub refresh_token: String,

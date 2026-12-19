@@ -5,6 +5,7 @@ use crate::entity::user;
 
 /// Public representation of a user (never includes the password hash).
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct UserResponse {
     pub id: Uuid,
     pub email: String,
