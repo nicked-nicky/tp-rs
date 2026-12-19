@@ -68,7 +68,7 @@ impl FromRequestParts<AppState> for AuthUser {
 
         // Blocked accounts lose access immediately.
         if user.blocked {
-            return Err(AppError::Unauthorized);
+            return Err(AppError::Forbidden);
         }
 
         Ok(Self(user))

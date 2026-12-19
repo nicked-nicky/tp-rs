@@ -80,11 +80,10 @@ async fn login(
     State(state): State<AppState>,
     ValidatedJson(payload): ValidatedJson<LoginRequest>,
 ) -> AppResult<Json<TokenPair>> {
-    // Find the user and hide whether it was missing or blocked.
+    // Find the user, hiding whether it was missing.
     let user = User::find_by_email(&payload.email)
         .one(&state.db)
         .await?
-        .filter(|user| !user.blocked)
         .ok_or(AppError::Unauthorized)?;
 
     // Constant-time-ish password verification against the stored hash.
@@ -92,6 +91,11 @@ async fn login(
     Argon2::default()
         .verify_password(payload.password.as_bytes(), &parsed_hash)
         .map_err(|_| AppError::Unauthorized)?;
+
+    // Reject blocked accounts with 403 after verifying credentials.
+    if user.blocked {
+        return Err(AppError::Forbidden);
+    }
 
     Ok(Json(issue_and_store_tokens(&state, user.id).await?))
 }
